@@ -311,11 +311,11 @@ const RESPONSABLES = {
     "Zona 7 - 700's": {"nombre": "Arturo Romo", "correo": "ARomo@daimayus.com", "cc1": "", "cc2": ""},
     "Zona 8 - 800's": {"nombre": "Arturo Romo", "correo": "ARomo@daimayus.com", "cc1": "", "cc2": ""},
     "Zona 9 - 900's": {"nombre": "Arturo Romo", "correo": "ARomo@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 10 - Oficinas": {"nombre": "Angeles Carrillo", "correo": "ACarrillo@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 11 - Laboratorio / Tool Crib / Mtto / Lockers": {"nombre": "Nestor Estrada", "correo": "Nestrada@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 12 - DQMC / Almacén": {"nombre": "Paola Fernandez", "correo": "PFernandez@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 13 - DQMC / Estación 0": {"nombre": "David Iturralde", "correo": "DIturralde@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 14 - Almacén": {"nombre": "Paola Fernandez", "correo": "PFernandez@daimayus.com", "cc1": "", "cc2": ""}
+    "Zona 10 - Oficinas": {"nombre": "Ulises Hernandez", "correo": "Uhernandez@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 11 - Laboratorio / Tool Crib / Mtto / Lockers": {"nombre": "Ulises Hernandez", "correo": "Uhernandez@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 12 - DQMC / Almacén": {"nombre": "Ulises Hernandez", "correo": "Uhernandez@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 13 - DQMC / Estación 0": {"nombre": "Arturo Romo", "correo": "ARomo@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 14 - Almacén": {"nombre": "Arturo Romo", "correo": "ARomo@daimayus.com", "cc1": "", "cc2": ""}
   },
   "Planta 2": {
     "Zona 1 - Consolas": {"nombre": "Federico Torres", "correo": "FTorres@daimayus.com", "cc1": "", "cc2": ""},
@@ -340,16 +340,16 @@ const RESPONSABLES = {
     "Zona 6 - Material FC": {"nombre": "Daniel Ledezma", "correo": "Dledezma@daimayus.com", "cc1": "", "cc2": ""}
   },
   "Planta 4": {
-    "Zona 1 - Almacén zona 2": {"nombre": "Fabián Ramos", "correo": "FRamos@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 2 - Almacén zona 1": {"nombre": "Fabián Ramos", "correo": "FRamos@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 3 - GM Headliner": {"nombre": "Jorge Morales", "correo": "JMorales@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 4 - Termoformado": {"nombre": "Jorge Morales", "correo": "JMorales@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 5 - DQMC": {"nombre": "Eduardo Morales", "correo": "EMRodriguez@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 6 - Recibo / Embarques": {"nombre": "Fabián Ramos", "correo": "FRamos@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 7 - Corte y Laminado": {"nombre": "Ariel de León", "correo": "AdeLeon@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 1 - Almacén zona 2": {"nombre": "Jorge Zertuche", "correo": "JZertuche@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 2 - Almacén zona 1": {"nombre": "Jorge Zertuche", "correo": "JZertuche@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 3 - GM Headliner": {"nombre": "Néstor García", "correo": "NGarcia@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 4 - Termoformado": {"nombre": "Néstor García", "correo": "NGarcia@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 5 - DQMC": {"nombre": "Jorge Morales", "correo": "JMorales@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 6 - Recibo / Embarques": {"nombre": "Jorge Zertuche", "correo": "JZertuche@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 7 - Corte y Laminado": {"nombre": "Jorge Morales", "correo": "JMorales@daimayus.com", "cc1": "", "cc2": ""},
     "Zona 8 - Laboratorio": {"nombre": "Misael Hernández", "correo": "MHernandez@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 9 - Everest": {"nombre": "Ariel de León", "correo": "AdeLeon@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 10 - Moldeo": {"nombre": "Nicolás Aguilar", "correo": "NAguilar@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 9 - Everest": {"nombre": "Jorge Morales", "correo": "JMorales@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 10 - Moldeo": {"nombre": "Hernán Cortés", "correo": "HCortes@daimayus.com", "cc1": "", "cc2": ""},
     "Zona 11 - Rivian": {"nombre": "Nestor García", "correo": "NGarcia@daimayus.com", "cc1": "", "cc2": ""},
     "Zona 12 - Oficinas / Comedor": {"nombre": "Alejandro López", "correo": "ALLopez@daimayus.com", "cc1": "", "cc2": ""}
   },
@@ -378,7 +378,7 @@ const RESPONSABLES = {
   "Planta Parras": {
     "Zona 1 - Costura 1": {"nombre": "Natali Puente", "correo": "Apuente@daimayus.com", "cc1": "", "cc2": ""},
     "Zona 2 - Costura 2": {"nombre": "Mauricio Barrera", "correo": "MSalazar@daimayus.com", "cc1": "", "cc2": ""},
-    "Zona 3 - Corte": {"nombre": "Jonathan Moreno", "correo": "ACovarrubias@daimayus.com", "cc1": "", "cc2": ""},
+    "Zona 3 - Corte": {"nombre": "Jonathan Moreno", "correo": "JEMoreno@daimayus.com", "cc1": "", "cc2": ""},
     "Zona 4 - Laminación": {"nombre": "Jorge Tavitas", "correo": "jtavitas@daimayus.com", "cc1": "", "cc2": ""},
     "Zona 5 - Foam": {"nombre": "Luis Veloz", "correo": "LVeloz@daimayus.com", "cc1": "", "cc2": ""}
   }
