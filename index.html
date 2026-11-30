@@ -653,6 +653,7 @@ function getPayload(){
 
 const MAIL_TO=(typeof MAIL_DESTINO!=='undefined'&&MAIL_DESTINO)||'gcampos@daimayus.com';
 const MAIL_MAX=(typeof MAILTO_MAX!=='undefined'&&MAILTO_MAX)||2000;
+const WEB_MAX=(typeof WEBMAIL_MAX!=='undefined'&&WEBMAIL_MAX)||30000; /* largo máximo del enlace a Outlook web */
 function buildEmail(p){
   const b64=btoa(unescape(encodeURIComponent(JSON.stringify(p))));
   const subject=`AUDITORIA_5S | ${p.Planta} | ${p.LineaArea} | ${p.FechaAuditoria}`;
@@ -670,11 +671,19 @@ async function submitForm(){
   const m=buildEmail(payload);
   const resumen=`Planta: ${payload.Planta}\nÁrea: ${payload.LineaArea}\nAuditor: ${payload.Auditor}\nCalificación: ${payload.Calificacion} (${payload.Nivel})`;
   const url='mailto:'+MAIL_TO+'?subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body);
+  const owa=(((typeof OUTLOOK_WEB!=='undefined'&&OUTLOOK_WEB)||'https://outlook.office.com/mail/deeplink/compose'))+'?to='+encodeURIComponent(MAIL_TO)+'&subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body);
   const botones=(extra)=>[...(extra||[]),{txt:'Descargar respaldo',fn:exportJSON},{txt:'Nueva auditoría',fn:()=>location.reload()},{txt:'Cerrar',fn:closeModal}];
   if(url.length<=MAIL_MAX){
     window.location.href=url;
     showModal('Se abrió tu correo',resumen+'\n\nRevisa que el mensaje esté listo y presiona ENVIAR en tu correo. La auditoría no se registra hasta que el correo salga.\n\nSi no se abrió ningún correo, usa "Copiar contenido".',
       botones([{txt:'Copiar contenido',fn:()=>copyText(m.body).then(ok=>alert(ok?'Contenido copiado.':'No se pudo copiar.')),pri:true}]));
+  }else if(owa.length<=WEB_MAX){
+    /* Correo largo: el enlace mailto no aguanta el contenido (Windows lo corta). En lugar de pedir copiar y pegar,
+       se abre Outlook en la web con el correo YA completo: solo hay que presionar ENVIAR. */
+    const w=window.open(owa,'_blank');
+    if(!w){window.location.href=owa;return;}
+    showModal('Se abrió Outlook con tu auditoría',resumen+'\n\nEl correo ya viene completo (destinatario, asunto y contenido). Solo presiona ENVIAR en la pestaña de Outlook, sin copiar ni pegar nada.\n\nLa auditoría no se registra hasta que el correo salga. Si no ves la pestaña de Outlook, usa "Abrir Outlook de nuevo".',
+      botones([{txt:'Abrir Outlook de nuevo',fn:()=>window.open(owa,'_blank'),pri:true}]));
   }else{
     const ok=await copyText(m.body);
     window.location.href='mailto:'+MAIL_TO+'?subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent('PEGA AQUÍ (Ctrl+V) EL CONTENIDO COPIADO Y ENVÍA. No lo modifiques.');
