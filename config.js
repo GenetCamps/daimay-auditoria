@@ -289,7 +289,7 @@ const RESPONSABLES = {
     "Zona 7 - 700's": {"nombre":"Arturo Romo","correo":"ARomo@daimayus.com","cc1":"","cc2":""},
     "Zona 8 - 800's": {"nombre":"Arturo Romo","correo":"ARomo@daimayus.com","cc1":"","cc2":""},
     "Zona 9 - 900's": {"nombre":"Arturo Romo","correo":"ARomo@daimayus.com","cc1":"","cc2":""},
-    "Zona 10 - Oficinas": {"nombre":"Ulises Hernandez","correo":"Uhernandez@daimayus.com","cc1":"","cc2":""},
+    "Zona 10 - Oficinas": {"nombre":"Maria de los Angeles","correo":"ACarrillo@daimayus.com","cc1":"","cc2":""},
     "Zona 11 - Laboratorio / Tool Crib / Mtto / Lockers": {"nombre":"Ulises Hernandez","correo":"Uhernandez@daimayus.com","cc1":"","cc2":""},
     "Zona 12 - DQMC / Almacén": {"nombre":"Ulises Hernandez","correo":"Uhernandez@daimayus.com","cc1":"","cc2":""},
     "Zona 13 - DQMC / Estación 0": {"nombre":"Arturo Romo","correo":"ARomo@daimayus.com","cc1":"","cc2":""},
