@@ -487,20 +487,21 @@ function onPlantaChange(){
 // ============================================================
 // RESPONSABLE DEL ÁREA — auto-lookup al elegir área (P6 / P7)
 // ============================================================
-function onLineaChange(){
+function onLineaChange(fuente){
+  const R = fuente || RESPONSABLES;
   const planta = document.getElementById('planta').value;
   const area = document.getElementById('linea').value;
   const box = document.getElementById('resp-info-box');
   const content = document.getElementById('resp-info-content');
 
-  if(!planta || !area || !RESPONSABLES[planta] || !RESPONSABLES[planta][area]){
+  if(!planta || !area || !R[planta] || !R[planta][area]){
     respState={nombre:'',correo:'',cc1:'',cc2:''};
     box.style.display='none';
     if(liderAuto){document.getElementById('lider').value='';liderAuto=false;}
     return;
   }
 
-  const r = RESPONSABLES[planta][area];
+  const r = R[planta][area];
   const seen=new Set([(r.correo||'').trim().toLowerCase()]);
   const ccs=[r.cc1,r.cc2].map(c=>(c||'').trim()).filter(c=>c&&!seen.has(c.toLowerCase())&&seen.add(c.toLowerCase()));
   respState={nombre:r.nombre||'',correo:r.correo||'',cc1:ccs[0]||'',cc2:ccs[1]||''};
@@ -665,11 +666,26 @@ function copyText(t){
   return Promise.resolve(fallbackCopy(t));
 }
 function fallbackCopy(t){try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}}
+/* Antes de armar el correo se relee config.js sin cache: si el responsable cambio en el editor
+   mientras esta pagina seguia abierta, se usa el vigente. Si falla la red, se queda el actual.
+   No toca el responsable si se capturo/edito a mano. */
+async function refrescarResponsable(){
+  try{
+    const planta=document.getElementById('planta').value,area=document.getElementById('linea').value;
+    if(!planta||!area||document.getElementById('lider').value!==respState.nombre)return;
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),3000);
+    const r=await fetch('config.js?t='+Date.now(),{cache:'no-store',signal:ctl.signal});clearTimeout(to);
+    if(!r.ok)return;
+    const fresh=new Function((await r.text())+'\n;return RESPONSABLES;')();
+    if(fresh&&fresh[planta]&&fresh[planta][area])onLineaChange(fresh);
+  }catch(e){}
+}
 async function submitForm(){
+  await refrescarResponsable();
   const payload=getPayload();
   if(!payload.Planta||!payload.LineaArea||!payload.Auditor||!payload.FechaAuditoria){showModal('Faltan datos obligatorios','Completa: Planta, Área auditada, Auditor y Fecha.',[{txt:'OK',fn:closeModal,pri:true}]);return;}
   const m=buildEmail(payload);
-  const resumen=`Planta: ${payload.Planta}\nÁrea: ${payload.LineaArea}\nAuditor: ${payload.Auditor}\nCalificación: ${payload.Calificacion} (${payload.Nivel})`;
+  const resumen=`Planta: ${payload.Planta}\nÁrea: ${payload.LineaArea}\nResponsable: ${payload.LiderLinea||'(sin capturar)'}\nAuditor: ${payload.Auditor}\nCalificación: ${payload.Calificacion} (${payload.Nivel})`;
   const url='mailto:'+MAIL_TO+'?subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body);
   const owa=(((typeof OUTLOOK_WEB!=='undefined'&&OUTLOOK_WEB)||'https://outlook.office.com/mail/deeplink/compose'))+'?to='+encodeURIComponent(MAIL_TO)+'&subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body);
   const botones=(extra)=>[...(extra||[]),{txt:'Descargar respaldo',fn:exportJSON},{txt:'Nueva auditoría',fn:()=>location.reload()},{txt:'Cerrar',fn:closeModal}];
