@@ -196,6 +196,16 @@ body{font-family:'Segoe UI',-apple-system,sans-serif;background:#F5F4F4;color:va
 .btn-blk{background:var(--db);color:#fff}.btn-sp{background:#1565C0;color:#fff}.btn-sp:hover{background:#0D47A1}.btn-blk:hover{background:var(--dbs)}
 .btn-out{background:#fff;color:var(--db);border:1.5px solid var(--dbr)}.btn-out:hover{background:var(--dgl)}
 
+/* CELULAR: barra inferior en dos filas (estado arriba, botones abajo) para que no tape el formulario */
+@media(max-width:560px){
+  .wrap{padding:10px;padding-bottom:140px}
+  .hdr-c{padding:12px 14px}
+  .hdr-badge{min-width:0;width:100%}
+  .bar{flex-wrap:wrap;margin:0 -10px -140px;padding:6px 8px;gap:5px}
+  .bar-info{flex:1 1 100%}
+  .bar .btn{flex:1 1 calc(50% - 5px);justify-content:center;padding:9px 6px;font-size:12px}
+  .fg input,.fg select,.fg textarea,.acc-fg input,.acc-fg select,.acc-fg-full textarea,.com-inp,.act-row input,.act-row select{font-size:16px}
+}
 @media print{
   body{background:#fff;font-size:10px}
   .bar,.step-card,.btn{display:none!important}
@@ -915,10 +925,70 @@ function guardarSharePoint() {
 
   var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
   var areaLabel = AREA_LABELS[curArea] || curArea;
-  var subject = encodeURIComponent('LPA_P34_' + areaLabel + '_N' + curNivel + '_' + aud.split(' ')[0] + '_' + fecha + '_Score' + pct);
-  var body    = encodeURIComponent('PAYLOAD_LPA_BASE64:' + b64 + ':FIN_PAYLOAD');
-  window.location.href = 'mailto:gcampos@daimayus.com?subject=' + subject + '&body=' + body;
-  showToast('Abriendo correo — presiona Enviar para guardar en SharePoint', 'success');
+  var subjectRaw = 'LPA_P34_' + areaLabel + '_N' + curNivel + '_' + aud.split(' ')[0] + '_' + fecha + '_Score' + pct;
+  var bodyRaw    = 'PAYLOAD_LPA_BASE64:' + b64 + ':FIN_PAYLOAD';
+  enviarCorreoLPA(subjectRaw, bodyRaw, areaLabel + ' - Nivel ' + curNivel + '\nAuditor: ' + aud + '\nCalificacion: ' + pct + '% (' + resultado + ')');
+}
+
+/* ENVIO POR CORREO
+   - Celular: mailto con el contenido completo (la app de correo lo aguanta).
+   - Escritorio: el mailto se corta cerca de 2000 caracteres, asi que se copia el contenido y se abre
+     un correo dirigido para pegarlo.
+   - Siempre se muestra un recuadro con "Copiar contenido" y "Abrir Outlook web" como respaldo, porque si
+     el celular no abre ninguna app de correo no hay ningun aviso de error. */
+var MAIL_P34 = 'gcampos@daimayus.com';
+function copiarTextoLPA(txt) {
+  function viejo() {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
+      var ok = document.execCommand('copy'); document.body.removeChild(ta);
+      return Promise.resolve(!!ok);
+    } catch (e) { return Promise.resolve(false); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(txt).then(function(){ return true; }, viejo);
+  }
+  return viejo();
+}
+function modalLPA(titulo, texto, botones) {
+  var ant = document.getElementById('lpa-modal'); if (ant) ant.remove();
+  var ov = document.createElement('div'); ov.id = 'lpa-modal';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10000;display:flex;align-items:center;justify-content:center;padding:14px';
+  var bx = document.createElement('div');
+  bx.style.cssText = 'background:#fff;border-radius:10px;padding:16px;max-width:420px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+  var h = document.createElement('div'); h.textContent = titulo; h.style.cssText = 'font-size:15px;font-weight:700;margin-bottom:8px;color:#A00808';
+  var p = document.createElement('div'); p.textContent = texto; p.style.cssText = 'font-size:13px;white-space:pre-wrap;line-height:1.45;margin-bottom:12px';
+  var row = document.createElement('div'); row.style.cssText = 'display:flex;flex-direction:column;gap:7px';
+  botones.forEach(function(b) {
+    var el = document.createElement('button'); el.type = 'button'; el.textContent = b.txt;
+    el.style.cssText = 'padding:11px 12px;font-size:14px;font-weight:700;border-radius:6px;cursor:pointer;font-family:inherit;border:1.5px solid ' + (b.pri ? '#CC0A0A' : '#E0DEDE') + ';background:' + (b.pri ? '#CC0A0A' : '#fff') + ';color:' + (b.pri ? '#fff' : '#1A1A1A');
+    el.onclick = b.fn; row.appendChild(el);
+  });
+  var cerrar = document.createElement('button'); cerrar.type = 'button'; cerrar.textContent = 'Cerrar';
+  cerrar.style.cssText = 'padding:11px 12px;font-size:14px;font-weight:700;border-radius:6px;cursor:pointer;font-family:inherit;border:1.5px solid #E0DEDE;background:#EFEFEF;color:#1A1A1A';
+  cerrar.onclick = function(){ ov.remove(); }; row.appendChild(cerrar);
+  bx.appendChild(h); bx.appendChild(p); bx.appendChild(row); ov.appendChild(bx); document.body.appendChild(ov);
+}
+function enviarCorreoLPA(subject, body, resumen) {
+  var esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var urlCompleta = 'mailto:' + MAIL_P34 + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  var owa = 'https://outlook.office.com/mail/deeplink/compose?to=' + encodeURIComponent(MAIL_P34) + '&subject=' + encodeURIComponent(subject);
+  var btnCopiar = { txt: 'Copiar contenido', fn: function(){ copiarTextoLPA(body).then(function(ok){ showToast(ok ? 'Contenido copiado' : 'No se pudo copiar', ok ? 'success' : 'error'); }); } };
+  var btnWeb = { txt: 'Abrir Outlook web', fn: function(){ copiarTextoLPA(body); window.open(owa, '_blank'); } };
+  if (urlCompleta.length <= (esMovil ? 40000 : 2000)) {
+    window.location.href = urlCompleta;
+    modalLPA('Se abrio tu correo', resumen + '\n\nRevisa el mensaje y presiona ENVIAR en tu correo. La auditoria no se registra hasta que el correo salga.\n\nSi no se abrio ningun correo, usa "Copiar contenido" y enviaselo a ' + MAIL_P34 + ', o usa "Abrir Outlook web".',
+      [{ txt: btnCopiar.txt, fn: btnCopiar.fn, pri: true }, btnWeb]);
+  } else {
+    copiarTextoLPA(body).then(function(ok) {
+      window.location.href = 'mailto:' + MAIL_P34 + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent('PEGA AQUI EL CONTENIDO COPIADO Y ENVIA. No lo modifiques.');
+      modalLPA('Ultimo paso: pegar y enviar', resumen + '\n\n1) Se abrio un correo nuevo para ' + MAIL_P34 + '.\n2) ' + (ok ? 'El contenido de la auditoria ya esta copiado.' : 'NO se pudo copiar automatico: usa "Copiar contenido".') + ' Borra el texto de ejemplo, pega (en celular: mantener presionado > Pegar) y presiona ENVIAR.\n\nLa auditoria no se registra hasta que el correo salga.',
+        [{ txt: btnCopiar.txt, fn: btnCopiar.fn, pri: true }, btnWeb]);
+    });
+  }
 }
 
 </script>
