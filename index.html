@@ -654,7 +654,7 @@ function getPayload(){
 
 const MAIL_TO=(typeof MAIL_DESTINO!=='undefined'&&MAIL_DESTINO)||'gcampos@daimayus.com';
 const MAIL_MAX=(typeof MAILTO_MAX!=='undefined'&&MAILTO_MAX)||2000;
-const WEB_MAX=(typeof WEBMAIL_MAX!=='undefined'&&WEBMAIL_MAX)||30000; /* largo máximo del enlace a Outlook web */
+const MOBILE_MAX=(typeof MAILTO_MAX_MOVIL!=='undefined'&&MAILTO_MAX_MOVIL)||40000; /* largo máximo del mailto en celular */
 function buildEmail(p){
   const b64=btoa(unescape(encodeURIComponent(JSON.stringify(p))));
   const subject=`AUDITORIA_5S | ${p.Planta} | ${p.LineaArea} | ${p.FechaAuditoria}`;
@@ -687,24 +687,23 @@ async function submitForm(){
   const m=buildEmail(payload);
   const resumen=`Planta: ${payload.Planta}\nÁrea: ${payload.LineaArea}\nResponsable: ${payload.LiderLinea||'(sin capturar)'}\nAuditor: ${payload.Auditor}\nCalificación: ${payload.Calificacion} (${payload.Nivel})`;
   const url='mailto:'+MAIL_TO+'?subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body);
-  const owa=(((typeof OUTLOOK_WEB!=='undefined'&&OUTLOOK_WEB)||'https://outlook.office.com/mail/deeplink/compose'))+'?to='+encodeURIComponent(MAIL_TO)+'&subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body);
+  /* Outlook web: SOLO destinatario y asunto en el enlace. Si el contenido va en la URL y el navegador no tiene sesion
+     de Microsoft, el login rechaza el enlace (AADSTS90015: query string too long). El contenido se pega desde el portapapeles. */
+  const owaShort=(((typeof OUTLOOK_WEB!=='undefined'&&OUTLOOK_WEB)||'https://outlook.office.com/mail/deeplink/compose'))+'?to='+encodeURIComponent(MAIL_TO)+'&subject='+encodeURIComponent(m.subject);
+  const esMovil=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const botones=(extra)=>[...(extra||[]),{txt:'Descargar respaldo',fn:exportJSON},{txt:'Nueva auditoría',fn:()=>location.reload()},{txt:'Cerrar',fn:closeModal}];
-  if(url.length<=MAIL_MAX){
+  const btnCopiar={txt:'Copiar contenido',fn:()=>copyText(m.body).then(ok=>alert(ok?'Contenido copiado.':'No se pudo copiar.'))};
+  const btnWeb={txt:'Abrir Outlook web',fn:()=>{copyText(m.body);window.open(owaShort,'_blank');}};
+  /* En celular el mailto aguanta contenido largo (la app de correo lo abre completo); en Windows se corta cerca de 2000. */
+  if(url.length<=(esMovil?MOBILE_MAX:MAIL_MAX)){
     window.location.href=url;
-    showModal('Se abrió tu correo',resumen+'\n\nRevisa que el mensaje esté listo y presiona ENVIAR en tu correo. La auditoría no se registra hasta que el correo salga.\n\nSi no se abrió ningún correo, usa "Copiar contenido".',
-      botones([{txt:'Copiar contenido',fn:()=>copyText(m.body).then(ok=>alert(ok?'Contenido copiado.':'No se pudo copiar.')),pri:true}]));
-  }else if(owa.length<=WEB_MAX){
-    /* Correo largo: el enlace mailto no aguanta el contenido (Windows lo corta). En lugar de pedir copiar y pegar,
-       se abre Outlook en la web con el correo YA completo: solo hay que presionar ENVIAR. */
-    const w=window.open(owa,'_blank');
-    if(!w){window.location.href=owa;return;}
-    showModal('Se abrió Outlook con tu auditoría',resumen+'\n\nEl correo ya viene completo (destinatario, asunto y contenido). Solo presiona ENVIAR en la pestaña de Outlook, sin copiar ni pegar nada.\n\nLa auditoría no se registra hasta que el correo salga. Si no ves la pestaña de Outlook, usa "Abrir Outlook de nuevo".',
-      botones([{txt:'Abrir Outlook de nuevo',fn:()=>window.open(owa,'_blank'),pri:true}]));
+    showModal('Se abrió tu correo',resumen+'\n\nRevisa que el mensaje esté listo y presiona ENVIAR en tu correo. La auditoría no se registra hasta que el correo salga.\n\nSi no se abrió ningún correo, usa "Copiar contenido" y envíalo a '+MAIL_TO+' (o usa "Abrir Outlook web").',
+      botones([{...btnCopiar,pri:true},btnWeb]));
   }else{
     const ok=await copyText(m.body);
     window.location.href='mailto:'+MAIL_TO+'?subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent('PEGA AQUÍ (Ctrl+V) EL CONTENIDO COPIADO Y ENVÍA. No lo modifiques.');
-    showModal('Último paso: pegar y enviar',resumen+'\n\n1) Se abrió un correo nuevo para '+MAIL_TO+'.\n2) '+(ok?'El contenido de la auditoría ya está copiado.':'NO se pudo copiar automático: usa "Copiar contenido".')+' Borra el texto de ejemplo, pega con Ctrl+V (en celular: mantener presionado > Pegar) y presiona ENVIAR.\n\nLa auditoría no se registra hasta que el correo salga.',
-      botones([{txt:'Copiar contenido',fn:()=>copyText(m.body).then(r=>alert(r?'Contenido copiado.':'No se pudo copiar.')),pri:true}]));
+    showModal('Último paso: pegar y enviar',resumen+'\n\n1) Se abrió un correo nuevo para '+MAIL_TO+'.\n2) '+(ok?'El contenido de la auditoría ya está copiado.':'NO se pudo copiar automático: usa "Copiar contenido".')+' Borra el texto de ejemplo, pega con Ctrl+V (en celular: mantener presionado > Pegar) y presiona ENVIAR.\n\nSi no se abrió ningún correo, usa "Abrir Outlook web": se abre el correo ya dirigido y solo pegas el contenido.\n\nLa auditoría no se registra hasta que el correo salga.',
+      botones([{...btnCopiar,pri:true},btnWeb]));
   }
 }
 function exportJSON(){const payload=getPayload();const nombre=`5S_${payload.Planta||'planta'}_${payload.Auditor||'auditor'}_${payload.FechaAuditoria||'fecha'}`.replace(/[^a-zA-Z0-9_\-]/g,'_');const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre+'.json';a.click();}
